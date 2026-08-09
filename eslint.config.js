@@ -7,6 +7,11 @@ export default [
   { ignores: ['dist', 'dev-dist', 'node_modules'] },
   js.configs.recommended,
   {
+    // Build tooling runs in Node, not the browser.
+    files: ['scripts/**/*.mjs', '*.config.js'],
+    languageOptions: { globals: { ...globals.node } },
+  },
+  {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
       ecmaVersion: 2022,

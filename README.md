@@ -59,6 +59,7 @@ Local-first: everything lives on the device, there is no server and no account.
 | Storage | IndexedDB via `idb` |
 | Stickers | `@imgly/background-removal`, in-browser |
 | Offline | `vite-plugin-pwa`, installable to the home screen |
+| Art | Watercolour WebP, keyed and trimmed by `npm run assets` |
 
 ```
 src/
@@ -117,6 +118,28 @@ megabytes of PNG to add up some integers.
 The goal sits in a `meta` store — a target, a deadline, and the day counting
 started, so saves logged before the goal existed don't inflate it.
 
+### Illustrations
+
+The basket, belt, register and the decorative pieces are watercolour artwork,
+not code. `npm run assets` turns the raw squares in
+`src/assets/illustration/raw/` into trimmed, transparent WebP beside them.
+
+Backgrounds are removed by flooding inwards from the border rather than by
+keying the colour globally. Several pieces have light regions inside them —
+the belt's top surface, the register's white body, the banknote's cream field
+— that fall within any tolerance wide enough to catch the paper. A global key
+punches holes through them; a flood stops at the first dark outline it meets.
+It also does the right thing for the basket, whose mesh gaps *are* connected
+to the outside and need to end up transparent.
+
+That last part is why the basket needs no front/back split: contents render
+*behind* the artwork and show through the mesh, with the wires crossing over
+the top.
+
+The belt is static. The artwork is one painted unit — rounded ends, five
+rollers fixed in place — so there's no surface to scroll and no roller to spin.
+The motion in that scene is the basket travelling across it.
+
 ### The hand-drawn look
 
 Straight CSS borders are displaced by an SVG turbulence filter
@@ -140,10 +163,8 @@ Working:
 
 Not done:
 
-- [ ] **The illustrated assets.** The basket, conveyor belt and cash register
-      are still drawn in SVG in code, standing in for the real watercolour
-      artwork. Drop the artwork in `src/assets/illustration/` and those three
-      components get swapped out.
 - [ ] Stats
+- [ ] The belt doesn't move — see above. Needs the top surface as a separate
+      tiling strip and one roller on its own to change that.
 
 Currency is Singapore dollars, set in `src/lib/money.js`.

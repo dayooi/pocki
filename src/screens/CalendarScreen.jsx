@@ -6,6 +6,7 @@ import { BackIcon } from '../components/Icons.jsx';
 import { useSaves } from '../store/SavesContext.jsx';
 import { formatMoney } from '../lib/money.js';
 import { monthGrid, monthName, parseDayKey, todayKey } from '../lib/date.js';
+import bouquetUrl from '../assets/illustration/bouquet.webp';
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
@@ -29,7 +30,10 @@ export default function CalendarScreen() {
 
   const monthTotal = useMemo(
     () =>
-      cells.reduce((sum, key) => sum + (key ? (dailyTotals.get(key) ?? 0) : 0), 0),
+      cells.reduce(
+        (sum, key) => sum + (key ? (dailyTotals.get(key) ?? 0) : 0),
+        0
+      ),
     [cells, dailyTotals]
   );
 
@@ -46,10 +50,10 @@ export default function CalendarScreen() {
   return (
     <PhoneFrame>
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5">
-        {/* Month, with the arrows flanking it */}
+        {/* Month, with bouquets either side as in the original illustration */}
         <header
-          className="flex items-center justify-center gap-5"
-          style={{ paddingTop: 'calc(var(--inset-top) + 1.5rem)' }}
+          className="flex items-center justify-center gap-1"
+          style={{ paddingTop: 'calc(var(--inset-top) + 1.25rem)' }}
         >
           <button
             type="button"
@@ -60,9 +64,23 @@ export default function CalendarScreen() {
             <BackIcon size={20} />
           </button>
 
-          <h1 className="min-w-[150px] text-center font-rounded text-[30px] font-semibold lowercase leading-none text-ink">
+          <img
+            src={bouquetUrl}
+            alt=""
+            draggable="false"
+            className="h-11 w-auto select-none"
+          />
+
+          <h1 className="min-w-[132px] text-center font-rounded text-[29px] font-semibold lowercase leading-none text-ink">
             {monthName(cursor.year, cursor.month)}
           </h1>
+
+          <img
+            src={bouquetUrl}
+            alt=""
+            draggable="false"
+            className="h-11 w-auto -scale-x-100 select-none"
+          />
 
           <button
             type="button"

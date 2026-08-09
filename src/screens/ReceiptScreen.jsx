@@ -11,6 +11,7 @@ import { getSavesForDay } from '../lib/db.js';
 import { formatMoney, sumCents } from '../lib/money.js';
 import { friendlyDay, isToday } from '../lib/date.js';
 import { categoryById, temptationLabel } from '../lib/categories.js';
+import coffeeUrl from '../assets/illustration/coffee.webp';
 
 /**
  * The cashier page. It is both the end of the capture flow and the day view a
@@ -37,7 +38,9 @@ export default function ReceiptScreen() {
   }, [day, basket]);
 
   const total = sumCents(items ?? []);
-  const heading = isToday(day) ? 'today’s total' : `${friendlyDay(day)}’s total`;
+  const heading = isToday(day)
+    ? 'today’s total'
+    : `${friendlyDay(day)}’s total`;
 
   return (
     <PhoneFrame>
@@ -71,9 +74,17 @@ export default function ReceiptScreen() {
         </motion.div>
 
         {items?.length === 0 ? (
-          <p className="mt-8 text-center font-rounded text-[17px] leading-relaxed airy text-pencil-faint">
-            nothing logged on this day.
-          </p>
+          <div className="mt-6 flex flex-col items-center gap-4 text-center">
+            <img
+              src={coffeeUrl}
+              alt=""
+              draggable="false"
+              className="w-[46%] max-w-[170px] select-none opacity-80"
+            />
+            <p className="font-rounded text-[17px] leading-relaxed airy text-pencil-faint">
+              nothing logged on this day.
+            </p>
+          </div>
         ) : (
           <ul className="mt-6 divide-y divide-pencil/12 border-t-2 border-dashed border-pencil/20 pb-6">
             {(items ?? []).map((item, index) => (
@@ -111,7 +122,6 @@ export default function ReceiptScreen() {
             ))}
           </ul>
         )}
-
       </div>
 
       <BottomNav basketCount={isToday(day) ? basket.length : 0} />

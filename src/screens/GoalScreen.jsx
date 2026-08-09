@@ -14,6 +14,7 @@ import {
   parseAmount,
 } from '../lib/money.js';
 import { daysUntil, formatDayKey, todayKey } from '../lib/date.js';
+import coinUrl from '../assets/illustration/coin.webp';
 
 /**
  * The app's landing screen: how far along you are, and what today added to it.
@@ -87,7 +88,8 @@ export default function GoalScreen() {
           <p className="mt-3 font-rounded text-[15px] airy text-pencil-soft">
             {reached ? (
               <span className="font-semibold text-blush-deep">
-                you made it — {formatMoney(goalSaved - goal.targetCents)} past your goal
+                you made it — {formatMoney(goalSaved - goal.targetCents)} past
+                your goal
               </span>
             ) : daysLeft > 0 ? (
               <>
@@ -209,8 +211,16 @@ function GoalForm({ goal, onCancel, onSubmit }) {
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-8">
         <header
           className="text-center"
-          style={{ paddingTop: 'calc(var(--inset-top) + 3rem)' }}
+          style={{ paddingTop: 'calc(var(--inset-top) + 2rem)' }}
         >
+          {!goal && (
+            <img
+              src={coinUrl}
+              alt=""
+              draggable="false"
+              className="mx-auto mb-5 w-[104px] animate-gentle-bob select-none"
+            />
+          )}
           <h1 className="font-rounded text-[30px] font-semibold leading-tight airy text-pencil">
             {goal ? 'your goal' : 'what are you saving for?'}
           </h1>
