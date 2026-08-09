@@ -1,0 +1,159 @@
+@import '@fontsource/caveat/400.css';
+@import '@fontsource/caveat/600.css';
+@import '@fontsource/caveat/700.css';
+@import '@fontsource/patrick-hand/400.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Lifted from the pocki illustration. */
+    --paper: #f2ede3;
+    --paper-deep: #e8e1d3;
+    --ink: #1b4fa8;
+    --pencil: #2b2a28;
+    --blush: #efa4b8;
+    --blush-deep: #e2607f;
+
+    /* Safe-area shorthands, so screens can breathe around the notch. */
+    --inset-top: env(safe-area-inset-top, 0px);
+    --inset-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    color: var(--pencil);
+    font-family: 'Patrick Hand', ui-rounded, cursive;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior-y: none;
+  }
+
+  /* The whole app is a hand-lettered surface — never trigger a text cursor. */
+  body {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  button {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  /* Number inputs shouldn't carry their spinners into a handwritten UI. */
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+}
+
+@layer components {
+  /*
+   * Paper grain. A tiled turbulence PNG would be heavier and blurrier than
+   * simply layering two low-opacity radial washes over the flat cream.
+   */
+  .paper-grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image:
+      radial-gradient(
+        circle at 18% 12%,
+        rgba(139, 125, 101, 0.09),
+        transparent 42%
+      ),
+      radial-gradient(
+        circle at 82% 78%,
+        rgba(139, 125, 101, 0.08),
+        transparent 46%
+      );
+  }
+
+  /*
+   * Hand-drawn edges. `wobble` displaces an element's own painted edge with
+   * fractal noise, so straight borders read as ink drawn by a shaky hand.
+   * Kept subtle — too much scale turns type to mush.
+   */
+  .wobble {
+    filter: url(#pocki-wobble);
+  }
+
+  .wobble-soft {
+    filter: url(#pocki-wobble-soft);
+  }
+
+  .ink-frame {
+    border: 2.5px solid var(--ink);
+    border-radius: 26px;
+  }
+
+  .hand-underline {
+    background-image: linear-gradient(
+      to right,
+      transparent 2%,
+      var(--blush) 8%,
+      var(--blush) 92%,
+      transparent 98%
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 2px;
+    background-position: 0 100%;
+  }
+
+  .screen-pad {
+    padding-top: calc(var(--inset-top) + 0.5rem);
+    padding-bottom: calc(var(--inset-bottom) + 0.5rem);
+  }
+}
+
+@layer utilities {
+  .airy {
+    letter-spacing: 0.045em;
+  }
+
+  .airier {
+    letter-spacing: 0.09em;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

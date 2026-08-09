@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#F2EDE3"/>
+
+  <!-- sticker in the basket -->
+  <g transform="translate(256 214)">
+    <circle r="62" fill="#FFFFFF"/>
+    <circle r="50" fill="#EFA4B8"/>
+  </g>
+
+  <!-- wire basket -->
+  <g fill="none" stroke="#1B4FA8" stroke-linecap="round" stroke-width="16">
+    <path d="M176 168c14-52 146-52 160 0"/>
+    <path d="M96 210q160 34 320 0"/>
+    <path d="M96 210 141 400"/>
+    <path d="M416 210 371 400"/>
+    <path d="M141 400q115 24 230 0"/>
+    <g stroke-width="11" opacity="0.85">
+      <path d="M176 232 199 398"/>
+      <path d="M256 240 256 406"/>
+      <path d="M336 232 313 398"/>
+      <path d="M120 302q136 28 272 0"/>
+    </g>
+  </g>
+</svg>
