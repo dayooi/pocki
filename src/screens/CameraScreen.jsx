@@ -182,7 +182,7 @@ export default function CameraScreen() {
 
           {error && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 bg-[#1D1B19] px-9 text-center">
-              <p className="font-hand text-[19px] leading-relaxed airy text-white/80">
+              <p className="font-rounded text-[19px] leading-relaxed airy text-white/80">
                 {error}
               </p>
               <HandButton onClick={() => fileInputRef.current?.click()}>
@@ -204,7 +204,7 @@ export default function CameraScreen() {
                 type="button"
                 onClick={() => setMode(option)}
                 className={[
-                  'font-hand text-[15px] uppercase airier transition-colors',
+                  'font-rounded text-[15px] uppercase airier transition-colors',
                   option === mode ? 'text-[#F2C94C]' : 'text-white/55',
                 ].join(' ')}
               >

@@ -1,7 +1,10 @@
-@import '@fontsource/caveat/400.css';
-@import '@fontsource/caveat/600.css';
-@import '@fontsource/caveat/700.css';
-@import '@fontsource/patrick-hand/400.css';
+/*
+ * Nunito is the fallback rounded face, not the intended one. SF Pro Rounded
+ * is Apple's and can't be redistributed, so `ui-rounded` picks it up on Apple
+ * devices and everyone else lands on this — the nearest free match for its
+ * geometric shapes and rounded terminals.
+ */
+@import '@fontsource-variable/nunito';
 
 @tailwind base;
 @tailwind components;
@@ -32,7 +35,9 @@
     margin: 0;
     background-color: var(--paper);
     color: var(--pencil);
-    font-family: 'Patrick Hand', ui-rounded, cursive;
+    font-family:
+      ui-rounded, 'SF Pro Rounded', -apple-system-rounded, 'Nunito Variable',
+      system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overscroll-behavior-y: none;
@@ -130,12 +135,18 @@
 }
 
 @layer utilities {
+  /*
+   * SF Pro Rounded is optically spaced already. The positive tracking these
+   * held when the type was handwritten now just looks loose, so `airy` tightens
+   * slightly instead. `airier` stays open — it's only on uppercase labels,
+   * which do need the room.
+   */
   .airy {
-    letter-spacing: 0.045em;
+    letter-spacing: -0.011em;
   }
 
   .airier {
-    letter-spacing: 0.09em;
+    letter-spacing: 0.075em;
   }
 
   .no-scrollbar::-webkit-scrollbar {

@@ -134,6 +134,27 @@ export function TrashIcon(props) {
   );
 }
 
+export function CalendarIcon(props) {
+  return (
+    <Svg {...props}>
+      <path {...base} d="M5.1 5.4h13.8c.7 0 1.2.6 1.2 1.2v12.1c0 .7-.5 1.2-1.2 1.2H5.1c-.7 0-1.2-.5-1.2-1.2V6.6c0-.6.5-1.2 1.2-1.2Z" />
+      <path {...base} d="M3.9 9.8h16.1" />
+      <path {...base} d="M8.2 3.8v3.1" />
+      <path {...base} d="M15.9 3.9V7" />
+    </Svg>
+  );
+}
+
+export function GoalIcon(props) {
+  return (
+    <Svg {...props}>
+      <path {...base} d="M12 20.4a8.4 8.4 0 1 0-.1-16.8 8.4 8.4 0 0 0 .1 16.8Z" />
+      <path {...base} d="M12 16.3a4.3 4.3 0 1 0-.1-8.6 4.3 4.3 0 0 0 .1 8.6Z" />
+      <path {...base} d="M12.1 12.9a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8Z" />
+    </Svg>
+  );
+}
+
 export function PlusIcon(props) {
   return (
     <Svg {...props}>

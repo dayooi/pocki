@@ -8,11 +8,16 @@ import {
   useState,
 } from 'react';
 import {
+  clearGoal,
   deleteSave,
+  getDailyTotals,
+  getGoal,
   getRecentSaves,
   getSave,
   getSavesForDay,
+  getTotalSince,
   newId,
+  putGoal,
   putSave,
 } from '../lib/db.js';
 import { todayKey } from '../lib/date.js';
@@ -25,6 +30,9 @@ export function SavesProvider({ children }) {
   const [today, setToday] = useState(todayKey());
   const [basket, setBasket] = useState([]);
   const [recent, setRecent] = useState([]);
+  const [goal, setGoalState] = useState(null);
+  const [goalSaved, setGoalSaved] = useState(0);
+  const [dailyTotals, setDailyTotals] = useState(() => new Map());
   const [ready, setReady] = useState(false);
 
   /**
@@ -35,13 +43,20 @@ export function SavesProvider({ children }) {
   const pendingRef = useRef(null);
 
   const refresh = useCallback(async (day = todayKey()) => {
-    const [dayItems, recentItems] = await Promise.all([
+    const currentGoal = await getGoal();
+    const [dayItems, recentItems, totals, saved] = await Promise.all([
       getSavesForDay(day),
       getRecentSaves(12),
+      getDailyTotals(),
+      getTotalSince(currentGoal?.startDay),
     ]);
+
     setToday(day);
     setBasket(dayItems);
     setRecent(recentItems);
+    setDailyTotals(totals);
+    setGoalState(currentGoal);
+    setGoalSaved(saved);
     setReady(true);
   }, []);
 
@@ -129,6 +144,30 @@ export function SavesProvider({ children }) {
     [refresh]
   );
 
+  /**
+   * Set or update the goal. `startDay` is stamped once when the goal is first
+   * created and preserved on later edits, so raising your target doesn't
+   * wipe out the progress you already made towards it.
+   */
+  const saveGoal = useCallback(
+    async ({ targetCents, deadline }) => {
+      const existing = await getGoal();
+      await putGoal({
+        targetCents,
+        deadline,
+        startDay: existing?.startDay ?? todayKey(),
+        createdAt: existing?.createdAt ?? new Date().toISOString(),
+      });
+      await refresh();
+    },
+    [refresh]
+  );
+
+  const removeGoal = useCallback(async () => {
+    await clearGoal();
+    await refresh();
+  }, [refresh]);
+
   const value = useMemo(
     () => ({
       ready,
@@ -136,10 +175,15 @@ export function SavesProvider({ children }) {
       basket,
       recent,
       basketTotal: sumCents(basket),
+      goal,
+      goalSaved,
+      dailyTotals,
       refresh,
       addSave,
       updateSave,
       removeSave,
+      saveGoal,
+      removeGoal,
       setPending,
       takePending,
       peekPending,
@@ -149,10 +193,15 @@ export function SavesProvider({ children }) {
       today,
       basket,
       recent,
+      goal,
+      goalSaved,
+      dailyTotals,
       refresh,
       addSave,
       updateSave,
       removeSave,
+      saveGoal,
+      removeGoal,
       setPending,
       takePending,
       peekPending,

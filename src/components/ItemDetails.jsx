@@ -94,14 +94,14 @@ export default function ItemDetails({ item, onSave, onDelete, registerFlush }) {
             onBlur={flush}
             placeholder="what was it?"
             enterKeyHint="done"
-            className="w-full border-b-2 border-pencil/25 bg-transparent pb-1 font-hand text-[22px] airy text-pencil placeholder:text-pencil-faint focus:border-ink focus:outline-none"
+            className="w-full border-b-2 border-pencil/25 bg-transparent pb-1 font-rounded text-[22px] airy text-pencil placeholder:text-pencil-faint focus:border-ink focus:outline-none"
           />
         </label>
 
         <label className="w-[122px]">
           <span className="sr-only">How much would it have cost?</span>
           <div className="flex items-baseline gap-1 border-b-2 border-pencil/25 pb-1 focus-within:border-ink">
-            <span className="font-hand text-[20px] text-pencil-soft">
+            <span className="font-rounded text-[20px] text-pencil-soft">
               {CURRENCY_SYMBOL}
             </span>
             <input
@@ -115,7 +115,7 @@ export default function ItemDetails({ item, onSave, onDelete, registerFlush }) {
               inputMode="decimal"
               placeholder="0.00"
               enterKeyHint="done"
-              className="w-full bg-transparent text-right font-hand text-[22px] airy text-pencil placeholder:text-pencil-faint focus:outline-none"
+              className="w-full bg-transparent text-right font-rounded text-[22px] airy text-pencil placeholder:text-pencil-faint focus:outline-none"
             />
           </div>
         </label>
@@ -123,7 +123,7 @@ export default function ItemDetails({ item, onSave, onDelete, registerFlush }) {
 
       {/* Category */}
       <div className="mt-5">
-        <p className="mb-2 font-hand text-[15px] airy text-pencil-soft">what kind?</p>
+        <p className="mb-2 font-rounded text-[15px] airy text-pencil-soft">what kind?</p>
         <ul className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
           {CATEGORIES.map((option) => {
             const active = option.id === category;
@@ -135,7 +135,7 @@ export default function ItemDetails({ item, onSave, onDelete, registerFlush }) {
                   onClick={() => setCategory(option.id)}
                   aria-pressed={active}
                   className={[
-                    'relative isolate px-3.5 py-1 font-hand text-[16px] airy transition-colors',
+                    'relative isolate px-3.5 py-1 font-rounded text-[16px] airy transition-colors',
                     active ? 'text-pencil' : 'text-pencil-soft',
                   ].join(' ')}
                 >
@@ -158,10 +158,10 @@ export default function ItemDetails({ item, onSave, onDelete, registerFlush }) {
       {/* Temptation */}
       <div className="mt-5">
         <div className="mb-2 flex items-baseline justify-between">
-          <p className="font-hand text-[15px] airy text-pencil-soft">
+          <p className="font-rounded text-[15px] airy text-pencil-soft">
             how tempted were you?
           </p>
-          <p className="font-hand text-[15px] airy text-blush-deep">
+          <p className="font-rounded text-[15px] airy text-blush-deep">
             {temptationLabel(temptation)}
           </p>
         </div>
@@ -202,14 +202,14 @@ export default function ItemDetails({ item, onSave, onDelete, registerFlush }) {
               onBlur={flush}
               autoFocus
               placeholder="what happened?"
-              className="w-full border-b-2 border-dashed border-pencil/25 bg-transparent pb-1 font-hand text-[17px] airy text-pencil placeholder:text-pencil-faint focus:border-ink focus:outline-none"
+              className="w-full border-b-2 border-dashed border-pencil/25 bg-transparent pb-1 font-rounded text-[17px] airy text-pencil placeholder:text-pencil-faint focus:border-ink focus:outline-none"
             />
           </label>
         ) : (
           <button
             type="button"
             onClick={() => setNoteOpen(true)}
-            className="font-hand text-[16px] airy text-ink hand-underline"
+            className="font-rounded text-[16px] airy text-ink hand-underline"
           >
             add a note
           </button>
@@ -219,7 +219,7 @@ export default function ItemDetails({ item, onSave, onDelete, registerFlush }) {
       <button
         type="button"
         onClick={() => onDelete(item.id)}
-        className="mt-6 flex items-center gap-1.5 font-hand text-[15px] airy text-pencil-faint active:text-blush-deep"
+        className="mt-6 flex items-center gap-1.5 font-rounded text-[15px] airy text-pencil-faint active:text-blush-deep"
       >
         <TrashIcon size={17} />
         remove from basket

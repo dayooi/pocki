@@ -35,8 +35,15 @@ export default {
         },
       },
       fontFamily: {
-        display: ['Caveat', 'ui-rounded', 'cursive'],
-        hand: ['"Patrick Hand"', 'ui-rounded', 'cursive'],
+        // SF Pro Rounded on Apple devices via `ui-rounded`; Nunito elsewhere.
+        rounded: [
+          'ui-rounded',
+          '"SF Pro Rounded"',
+          '-apple-system-rounded',
+          '"Nunito Variable"',
+          'system-ui',
+          'sans-serif',
+        ],
       },
       boxShadow: {
         sticker: '0 6px 14px rgba(43, 42, 40, 0.22)',

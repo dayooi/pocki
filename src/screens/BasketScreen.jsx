@@ -9,7 +9,7 @@ import Sticker, { tiltFor } from '../components/Sticker.jsx';
 import Sparkles from '../components/Sparkles.jsx';
 import HandButton from '../components/HandButton.jsx';
 import ItemDetails from '../components/ItemDetails.jsx';
-import { BasketIcon, PlusIcon } from '../components/Icons.jsx';
+import { BasketIcon } from '../components/Icons.jsx';
 import { useSaves } from '../store/SavesContext.jsx';
 import { formatMoney } from '../lib/money.js';
 
@@ -66,7 +66,7 @@ export default function BasketScreen() {
       <PhoneFrame>
         <BasketHeader count={0} total={0} />
         <div className="flex flex-1 flex-col items-center justify-center gap-7 px-10 text-center">
-          <p className="font-hand text-[19px] leading-relaxed airy text-pencil-soft">
+          <p className="font-rounded text-[19px] leading-relaxed airy text-pencil-soft">
             your basket is empty.
             <br />
             what did you walk away from today?
@@ -178,7 +178,7 @@ export default function BasketScreen() {
           </Basket>
 
           {hiddenCount > 0 && (
-            <p className="-mt-1 text-center font-hand text-[14px] airy text-pencil-faint">
+            <p className="-mt-1 text-center font-rounded text-[14px] airy text-pencil-faint">
               +{hiddenCount} more inside
             </p>
           )}
@@ -205,13 +205,14 @@ export default function BasketScreen() {
         )}
       </div>
 
-      {/* Actions */}
-      <div className="flex shrink-0 items-center justify-between gap-3 px-6 pb-3 pt-2">
-        <HandButton variant="paper" onClick={() => leaveFor('/camera')}>
-          <PlusIcon size={18} />
-          add another
+      {/*
+       * Just "next". Adding another is the raised camera button in the nav
+       * directly below — a second button for it would be the same tap twice.
+       */}
+      <div className="flex shrink-0 justify-center px-6 pb-3 pt-2">
+        <HandButton size="lg" onClick={() => leaveFor(`/receipt/${today}`)}>
+          next
         </HandButton>
-        <HandButton onClick={() => leaveFor(`/receipt/${today}`)}>next</HandButton>
       </div>
 
       <BottomNav basketCount={basket.length} />
@@ -226,11 +227,11 @@ function BasketHeader({ count, total }) {
       style={{ paddingTop: 'calc(var(--inset-top) + 1.5rem)' }}
     >
       <div>
-        <h1 className="font-hand text-[27px] leading-none airy text-pencil">
+        <h1 className="font-rounded text-[27px] leading-none airy text-pencil">
           your basket
         </h1>
         {count > 0 && (
-          <p className="mt-1 font-hand text-[15px] airy text-pencil-soft">
+          <p className="mt-1 font-rounded text-[15px] airy text-pencil-soft">
             {formatMoney(total)} not spent today
           </p>
         )}
@@ -239,7 +240,7 @@ function BasketHeader({ count, total }) {
       <div className="relative text-pencil">
         <BasketIcon size={34} />
         {count > 0 && (
-          <span className="absolute -right-2 -top-1.5 flex h-[21px] min-w-[21px] items-center justify-center rounded-full bg-blush-deep px-1 font-hand text-[13px] leading-none text-white">
+          <span className="absolute -right-2 -top-1.5 flex h-[21px] min-w-[21px] items-center justify-center rounded-full bg-blush-deep px-1 font-rounded text-[13px] leading-none text-white">
             {count > 99 ? '99+' : count}
           </span>
         )}

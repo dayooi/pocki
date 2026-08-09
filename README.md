@@ -6,19 +6,29 @@ You walk past the matcha latte. You don't buy it. pocki takes a photo, turns it
 into a sticker, drops it into a basket on a conveyor belt, and rings it up at a
 cashier so you can see what walking away was worth today.
 
-## The flow
+## Getting around
+
+Three tabs, with capture raised in the middle because it's the one thing the
+app exists to do:
 
 ```
-home  →  camera  →  confirm  →  basket  →  receipt
- │         │          │           │           │
- what      take       photo       sticker     today's total,
- did you   the        becomes     drops in    itemised, with
- not buy?  photo      a sticker   on the      every sticker
-                                  belt
+[ goal ]        ( camera )        [ calendar ]
 ```
 
-The receipt is also the day view: tapping a day in the calendar (next pass)
-opens this same screen for that date.
+The capture flow hangs off that middle button:
+
+```
+camera  →  confirm  →  basket  →  receipt
+  │          │           │           │
+ take       photo      sticker    today's total,
+ the        becomes    drops in   itemised, with
+ photo      a sticker  on the     every sticker
+                       belt
+```
+
+The basket and receipt are steps in that flow rather than destinations — they
+have routes but no tab. The receipt doubles as the day view: tapping a day in
+the calendar opens this same screen for that date.
 
 ## Running it
 
@@ -44,6 +54,7 @@ Local-first: everything lives on the device, there is no server and no account.
 | | |
 |---|---|
 | UI | React 18, Vite, Tailwind |
+| Type | SF Pro Rounded, falling back to Nunito |
 | Motion | Framer Motion (the belt, the drop) |
 | Storage | IndexedDB via `idb` |
 | Stickers | `@imgly/background-removal`, in-browser |
@@ -52,10 +63,17 @@ Local-first: everything lives on the device, there is no server and no account.
 ```
 src/
   components/     basket, conveyor belt, cash register, hand-drawn icons
-  screens/        one file per screen in the flow
+  screens/        one file per screen
   lib/            sticker pipeline, storage, money, dates, categories
-  store/          SavesContext — the basket and everything in it
+  store/          SavesContext — saves, the goal, and daily totals
 ```
+
+### Type
+
+SF Pro Rounded is Apple's and can't be redistributed, so `ui-rounded` picks it
+up on Apple devices and everywhere else falls back to Nunito, self-hosted —
+the nearest free match for its geometric shapes and rounded terminals. On a
+non-Apple device you are looking at the fallback, not the intended face.
 
 ### The sticker pipeline
 
@@ -83,14 +101,21 @@ One record per thing you didn't buy:
 {
   id, createdAt, day,          // `day` is YYYY-MM-DD in the device's timezone
   name, amountCents, category, // amounts are integer cents, never floats
-  note, temptation,            // 1–5, "barely tempted" → "nearly bought it"
-  sticker, thumb, cutout       // Blobs, plus whether the ML cutout ran
+  note, temptation, cutout     // 1–5 scale, and whether the ML cutout ran
 }
 ```
 
 Items are written the moment the sticker lands in the basket, so nothing is
 lost if you walk away mid-flow. The basket is simply "today's saves" — which is
 why checkout and a calendar day open the exact same receipt.
+
+Sticker images live in a separate `media` store keyed by save id. The calendar
+and goal progress sweep every record, and IndexedDB materialises whole rows:
+with images inline, totalling a year of saves would mean decoding hundreds of
+megabytes of PNG to add up some integers.
+
+The goal sits in a `meta` store — a target, a deadline, and the day counting
+started, so saves logged before the goal existed don't inflate it.
 
 ### The hand-drawn look
 
@@ -99,25 +124,26 @@ Straight CSS borders are displaced by an SVG turbulence filter
 separate layer behind each button, never to the element holding the text —
 displacing type turns it to mush.
 
-Type is Caveat for display and numbers, Patrick Hand for everything else, both
-self-hosted. Colours are in `tailwind.config.js`, sampled from the original
-illustration.
+Colours are in `tailwind.config.js`, sampled from the original illustration.
 
 ## Status
 
-Built so far — the capture flow, end to end:
+Working:
 
-- [x] home, camera, confirm, basket, receipt
+- [x] goal — target, deadline, progress, pace
+- [x] calendar — month grid, each day showing what you didn't spend
+- [x] camera, confirm, basket, receipt
 - [x] photo → sticker, with the white border
 - [x] conveyor belt slide-in and the drop animation
 - [x] item details: name, price, category, note, temptation
 - [x] on-device storage, offline, installable
 
-Next:
+Not done:
 
-- [ ] calendar, with each day showing what you saved
-- [ ] goals — a target amount and a date to hit it by
-- [ ] stats
-- [ ] profile and settings
+- [ ] **The illustrated assets.** The basket, conveyor belt and cash register
+      are still drawn in SVG in code, standing in for the real watercolour
+      artwork. Drop the artwork in `src/assets/illustration/` and those three
+      components get swapped out.
+- [ ] Stats
 
 Currency is Singapore dollars, set in `src/lib/money.js`.

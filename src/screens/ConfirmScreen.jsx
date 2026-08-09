@@ -65,10 +65,10 @@ export default function ConfirmScreen() {
     <PhoneFrame>
       <div className="screen-pad flex flex-1 flex-col px-8">
         <header className="pt-12 text-center">
-          <h1 className="font-hand text-[30px] leading-tight airy text-pencil">
+          <h1 className="font-rounded text-[30px] leading-tight airy text-pencil">
             {failed ? 'hmm, that didn’t work' : result ? 'looks good!' : 'one sec…'}
           </h1>
-          <p className="mt-2 font-hand text-[17px] airy text-pencil-soft">
+          <p className="mt-2 font-rounded text-[17px] airy text-pencil-soft">
             {failed
               ? 'try taking that photo again'
               : result
@@ -81,7 +81,7 @@ export default function ConfirmScreen() {
            * where a cut-out sticker was expected just reads as broken.
            */}
           {result && !result.cutout && (
-            <p className="mt-1.5 font-hand text-[14px] airy text-pencil-faint">
+            <p className="mt-1.5 font-rounded text-[14px] airy text-pencil-faint">
               couldn’t trim the background this time — using the photo as it is
             </p>
           )}
@@ -127,7 +127,7 @@ export default function ConfirmScreen() {
               <button
                 type="button"
                 onClick={retake}
-                className="flex items-center gap-1.5 font-hand text-[16px] airy text-pencil-soft"
+                className="flex items-center gap-1.5 font-rounded text-[16px] airy text-pencil-soft"
               >
                 <RetakeIcon size={18} />
                 retake
@@ -159,7 +159,7 @@ function ProcessingBadge({ failed, progress }) {
           style={{ width: `${Math.max(8, percent)}%` }}
         />
       </div>
-      <p className="font-hand text-[15px] airy text-pencil-faint">
+      <p className="font-rounded text-[15px] airy text-pencil-faint">
         {percent > 0 && percent < 100
           ? 'cutting it out…'
           : 'warming up the scissors…'}

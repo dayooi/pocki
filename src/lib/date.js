@@ -38,6 +38,43 @@ export function friendlyDay(key) {
   });
 }
 
+/** "31 Dec 2026" */
+export function formatDayKey(key) {
+  return parseDayKey(key).toLocaleDateString('en-SG', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+/** Whole days from today to `key`. Negative once the date has passed. */
+export function daysUntil(key) {
+  const start = parseDayKey(todayKey());
+  const end = parseDayKey(key);
+  return Math.round((end - start) / 86_400_000);
+}
+
+/** Grid of day keys for a month, padded to whole weeks starting Sunday. */
+export function monthGrid(year, month) {
+  const first = new Date(year, month, 1);
+  const leading = first.getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const cells = [];
+  for (let i = 0; i < leading; i += 1) cells.push(null);
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    cells.push(dayKey(new Date(year, month, day)));
+  }
+  // Pad the tail so the grid is whole weeks and the border stays rectangular.
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  return cells;
+}
+
+export function monthName(year, month) {
+  return new Date(year, month, 1).toLocaleDateString('en-SG', { month: 'long' });
+}
+
 export function clockTime(isoString) {
   return new Date(isoString).toLocaleTimeString('en-SG', {
     hour: 'numeric',

@@ -25,7 +25,7 @@ export default function HandButton({
       type="button"
       className={[
         'relative isolate inline-flex items-center justify-center gap-2',
-        'font-hand airy transition-transform duration-150',
+        'font-rounded airy transition-transform duration-150',
         'active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100',
         sizing,
         className,

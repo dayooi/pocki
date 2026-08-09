@@ -1,5 +1,13 @@
 import Sparkles from './Sparkles.jsx';
 
+/** Keeps the total inside the display panel as the digits pile up. */
+function amountFontSize(amount) {
+  const length = String(amount).length;
+  if (length <= 7) return '30px';
+  if (length <= 9) return '25px';
+  return '21px';
+}
+
 /**
  * The till from the illustration, with the day's total glowing on its sage
  * display. `amount` arrives pre-formatted so the register stays presentational.
@@ -78,9 +86,24 @@ export default function CashRegister({ amount, celebrate = true }) {
         />
       </svg>
 
-      {/* The total, set in the handwriting rather than drawn as SVG text. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex h-[94px] items-center justify-center">
-        <span className="mt-[6px] font-display text-[40px] font-bold leading-none text-[#3F4A28]">
+      {/*
+       * The total is live text rather than SVG, positioned over the display
+       * rect (x 40..170, y 22..74 of the 210x160 viewBox). It steps down a
+       * size as the number grows so four figures still fit on the screen.
+       */}
+      <div
+        className="pointer-events-none absolute flex items-center justify-center"
+        style={{
+          left: `${(40 / 210) * 100}%`,
+          width: `${(130 / 210) * 100}%`,
+          top: `${(22 / 160) * 100}%`,
+          height: `${(52 / 160) * 100}%`,
+        }}
+      >
+        <span
+          className="font-rounded font-bold leading-none text-[#3F4A28]"
+          style={{ fontSize: amountFontSize(amount) }}
+        >
           {amount}
         </span>
       </div>

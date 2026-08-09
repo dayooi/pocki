@@ -5,7 +5,6 @@ import PhoneFrame from '../components/PhoneFrame.jsx';
 import BottomNav from '../components/BottomNav.jsx';
 import CashRegister from '../components/CashRegister.jsx';
 import Sticker from '../components/Sticker.jsx';
-import HandButton from '../components/HandButton.jsx';
 import { BackIcon } from '../components/Icons.jsx';
 import { useSaves } from '../store/SavesContext.jsx';
 import { getSavesForDay } from '../lib/db.js';
@@ -54,7 +53,7 @@ export default function ReceiptScreen() {
         >
           <BackIcon size={22} />
         </button>
-        <h1 className="flex-1 text-center font-hand text-[25px] airy text-pencil">
+        <h1 className="flex-1 text-center font-rounded text-[25px] airy text-pencil">
           {heading}
         </h1>
         {/* Balances the back button so the title sits truly centred. */}
@@ -72,7 +71,7 @@ export default function ReceiptScreen() {
         </motion.div>
 
         {items?.length === 0 ? (
-          <p className="mt-8 text-center font-hand text-[17px] leading-relaxed airy text-pencil-faint">
+          <p className="mt-8 text-center font-rounded text-[17px] leading-relaxed airy text-pencil-faint">
             nothing logged on this day.
           </p>
         ) : (
@@ -94,10 +93,10 @@ export default function ReceiptScreen() {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-hand text-[19px] airy text-pencil">
+                  <p className="truncate font-rounded text-[19px] airy text-pencil">
                     {item.name || 'untitled'}
                   </p>
-                  <p className="truncate font-hand text-[14px] airy text-pencil-faint">
+                  <p className="truncate font-rounded text-[14px] airy text-pencil-faint">
                     {categoryById(item.category).label}
                     {' · '}
                     {temptationLabel(item.temptation)}
@@ -105,7 +104,7 @@ export default function ReceiptScreen() {
                   </p>
                 </div>
 
-                <p className="shrink-0 font-hand text-[19px] airy text-pencil">
+                <p className="shrink-0 font-rounded text-[19px] airy text-pencil">
                   {formatMoney(item.amountCents)}
                 </p>
               </motion.li>
@@ -113,13 +112,6 @@ export default function ReceiptScreen() {
           </ul>
         )}
 
-        {isToday(day) && (
-          <div className="flex justify-center pb-8">
-            <HandButton variant="paper" onClick={() => navigate('/camera')}>
-              save something else
-            </HandButton>
-          </div>
-        )}
       </div>
 
       <BottomNav basketCount={isToday(day) ? basket.length : 0} />
