@@ -95,7 +95,7 @@ export function SavesProvider({ children }) {
 
   /** Commit a finished sticker to the basket. Returns the stored save. */
   const addSave = useCallback(
-    async ({ sticker, thumb, cutout }) => {
+    async ({ sticker, thumb, cutout, category }) => {
       const now = new Date();
       const save = {
         id: newId(),
@@ -103,7 +103,8 @@ export function SavesProvider({ children }) {
         day: todayKey(now),
         name: '',
         amountCents: 0,
-        category: DEFAULT_CATEGORY,
+        // A drawn icon already implies its category; a photo doesn't.
+        category: category ?? DEFAULT_CATEGORY,
         note: '',
         temptation: DEFAULT_TEMPTATION,
         cutout,

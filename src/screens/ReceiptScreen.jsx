@@ -70,7 +70,11 @@ export default function ReceiptScreen() {
           transition={{ duration: 0.45, ease: 'easeOut' }}
           className="pt-3"
         >
-          <CashRegister amount={formatMoney(total)} celebrate={total > 0} />
+          <CashRegister
+            amount={formatMoney(total)}
+            totalCents={total}
+            celebrate={total > 0}
+          />
         </motion.div>
 
         {items?.length === 0 ? (

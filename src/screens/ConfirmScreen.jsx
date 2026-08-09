@@ -6,54 +6,107 @@ import Sticker from '../components/Sticker.jsx';
 import Sparkles from '../components/Sparkles.jsx';
 import { RetakeIcon } from '../components/Icons.jsx';
 import { useSaves } from '../store/SavesContext.jsx';
-import { makeSticker } from '../lib/sticker.js';
+import {
+  makeCutoutSticker,
+  makeIconSticker,
+  makeInstantSticker,
+} from '../lib/sticker.js';
 
+/**
+ * "Looks good?" — and the screen where the app used to sit and wait.
+ *
+ * The instant sticker appears as soon as the photo is decoded, so "add to
+ * basket" is live immediately. The background cutout runs alongside it and
+ * quietly replaces the artwork if it lands first. If the user has already
+ * moved on, it replaces the *stored* sticker instead — the promise outlives
+ * this screen on purpose.
+ */
 export default function ConfirmScreen() {
   const navigate = useNavigate();
-  const { peekPending, takePending, addSave } = useSaves();
+  const { peekPending, takePending, addSave, updateSave } = useSaves();
 
   const [result, setResult] = useState(null);
-  const [progress, setProgress] = useState(0);
+  const [refining, setRefining] = useState(false);
+  const [cutoutMissed, setCutoutMissed] = useState(false);
   const [failed, setFailed] = useState(false);
   const [adding, setAdding] = useState(false);
 
-  // StrictMode mounts effects twice in development; the model run is far too
-  // expensive to do speculatively.
+  // Holds the in-flight cutout so `addToBasket` can hand it off rather than
+  // wait for it.
+  const cutoutRef = useRef(null);
+
+  // StrictMode mounts effects twice in development, and neither of these is
+  // work worth doing speculatively.
   const startedRef = useRef(false);
 
   useEffect(() => {
     const pending = peekPending();
-    if (!pending?.photo) {
+    if (!pending?.photo && !pending?.icon) {
       navigate('/camera', { replace: true });
-      return undefined;
+      return;
     }
-    if (startedRef.current) return undefined;
+    if (startedRef.current) return;
     startedRef.current = true;
 
-    let cancelled = false;
+    // An icon has nothing to cut out — it is already final.
+    if (pending.icon) {
+      makeIconSticker(pending.icon)
+        .then((made) => setResult({ ...made, category: pending.icon.category }))
+        .catch((error) => {
+          console.error('[pocki] could not build icon sticker', error);
+          setFailed(true);
+        });
+      return;
+    }
 
-    makeSticker(pending.photo, (value) => {
-      if (!cancelled) setProgress(value);
-    })
-      .then((made) => {
-        if (!cancelled) setResult(made);
-      })
+    makeInstantSticker(pending.photo)
+      .then(setResult)
       .catch((error) => {
         console.error('[pocki] could not build sticker', error);
-        if (!cancelled) setFailed(true);
+        setFailed(true);
       });
 
-    return () => {
-      cancelled = true;
-    };
+    setRefining(true);
+    cutoutRef.current = makeCutoutSticker(pending.photo)
+      .then((cutout) => {
+        setRefining(false);
+        // Only upgrade the on-screen sticker if the user is still here; once
+        // they've tapped through, `addToBasket` owns this result.
+        if (cutout) setResult((current) => (current?.saved ? current : cutout));
+        else setCutoutMissed(true);
+        return cutout;
+      })
+      .catch(() => {
+        setRefining(false);
+        return null;
+      });
   }, [peekPending, navigate]);
 
   async function addToBasket() {
     if (!result || adding) return;
     setAdding(true);
     takePending();
+
+    // Mark the displayed result as committed so a late cutout doesn't swap
+    // the artwork out from under a screen that is already navigating away.
+    setResult((current) => ({ ...current, saved: true }));
+
     const save = await addSave(result);
     navigate(`/basket?drop=${save.id}`, { replace: true });
+
+    // Keep going after the screen is gone: if the cutout lands later, it
+    // replaces the stored sticker in place.
+    const pendingCutout = cutoutRef.current;
+    if (pendingCutout && !result.cutout) {
+      pendingCutout.then((cutout) => {
+        if (!cutout) return;
+        updateSave(save.id, {
+          sticker: cutout.sticker,
+          thumb: cutout.thumb,
+          cutout: true,
+        });
+      });
+    }
   }
 
   function retake() {
@@ -63,28 +116,25 @@ export default function ConfirmScreen() {
 
   return (
     <PhoneFrame>
-      <div className="screen-pad flex flex-1 flex-col px-8">
-        <header className="pt-12 text-center">
-          <h1 className="font-rounded text-[30px] leading-tight airy text-pencil">
-            {failed ? 'hmm, that didn’t work' : result ? 'looks good!' : 'one sec…'}
+      <div className="flex flex-1 flex-col px-8">
+        <header
+          className="text-center"
+          style={{ paddingTop: 'calc(var(--inset-top) + 2.5rem)' }}
+        >
+          <h1 className="font-rounded text-[30px] font-semibold leading-tight airy text-pencil">
+            {failed
+              ? 'hmm, that didn’t work'
+              : result
+                ? 'looks good!'
+                : 'one sec…'}
           </h1>
           <p className="mt-2 font-rounded text-[17px] airy text-pencil-soft">
             {failed
               ? 'try taking that photo again'
               : result
                 ? 'add to your basket?'
-                : 'turning it into a sticker'}
+                : 'making your sticker'}
           </p>
-
-          {/*
-           * Be upfront when the cutout didn't run — otherwise a square photo
-           * where a cut-out sticker was expected just reads as broken.
-           */}
-          {result && !result.cutout && (
-            <p className="mt-1.5 font-rounded text-[14px] airy text-pencil-faint">
-              couldn’t trim the background this time — using the photo as it is
-            </p>
-          )}
         </header>
 
         <div className="flex flex-1 items-center justify-center py-8">
@@ -110,7 +160,7 @@ export default function ConfirmScreen() {
               />
             </div>
           ) : (
-            <ProcessingBadge failed={failed} progress={progress} />
+            <div className="h-[220px] w-[220px] animate-gentle-bob rounded-[28px] border-2 border-dashed border-pencil/25 bg-paper-deep/40" />
           )}
         </div>
 
@@ -121,49 +171,42 @@ export default function ConfirmScreen() {
             </HandButton>
           ) : (
             <>
-              <HandButton size="lg" onClick={addToBasket} disabled={!result || adding}>
+              <HandButton
+                size="lg"
+                onClick={addToBasket}
+                disabled={!result || adding}
+              >
                 add to basket
               </HandButton>
-              <button
-                type="button"
-                onClick={retake}
-                className="flex items-center gap-1.5 font-rounded text-[16px] airy text-pencil-soft"
-              >
-                <RetakeIcon size={18} />
-                retake
-              </button>
+              <div className="flex h-6 items-center">
+                {refining && result ? (
+                  <span className="font-rounded text-[14px] airy text-pencil-faint">
+                    tidying up the edges…
+                  </span>
+                ) : cutoutMissed ? (
+                  /*
+                   * Say so rather than quietly handing back a square photo —
+                   * otherwise a crop where a cutout was expected reads as the
+                   * app being broken.
+                   */
+                  <span className="font-rounded text-[14px] airy text-pencil-faint">
+                    couldn’t trim the background — kept the photo as it is
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={retake}
+                    className="flex items-center gap-1.5 font-rounded text-[16px] airy text-pencil-soft"
+                  >
+                    <RetakeIcon size={18} />
+                    retake
+                  </button>
+                )}
+              </div>
             </>
           )}
         </div>
       </div>
     </PhoneFrame>
-  );
-}
-
-function ProcessingBadge({ failed, progress }) {
-  if (failed) {
-    return (
-      <div className="wobble-soft flex h-[220px] w-[220px] items-center justify-center rounded-[28px] border-2 border-pencil/20 bg-paper-deep/50" />
-    );
-  }
-
-  // The first run downloads the cutout model, which is worth narrating.
-  const percent = Math.round(progress * 100);
-
-  return (
-    <div className="flex flex-col items-center gap-5">
-      <div className="wobble-soft flex h-[220px] w-[220px] animate-gentle-bob items-center justify-center rounded-[28px] border-2 border-dashed border-pencil/25 bg-paper-deep/40" />
-      <div className="h-[6px] w-[168px] overflow-hidden rounded-full bg-paper-deep">
-        <div
-          className="h-full rounded-full bg-blush transition-[width] duration-300 ease-out"
-          style={{ width: `${Math.max(8, percent)}%` }}
-        />
-      </div>
-      <p className="font-rounded text-[15px] airy text-pencil-faint">
-        {percent > 0 && percent < 100
-          ? 'cutting it out…'
-          : 'warming up the scissors…'}
-      </p>
-    </div>
   );
 }

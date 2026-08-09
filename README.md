@@ -78,21 +78,44 @@ non-Apple device you are looking at the fallback, not the intended face.
 
 ### The sticker pipeline
 
-`src/lib/sticker.js` runs in two stages, deliberately separable:
+`src/lib/sticker.js` offers two routes to a sticker, and the fast one is never
+blocked by the slow one:
 
-1. **Cut out the subject** with an ML background-removal model that runs
-   entirely in the browser.
-2. **Draw the sticker border** — the silhouette is stamped in a ring of
-   offsets, filled white, and the artwork laid on top with a shadow.
+| | |
+|---|---|
+| `makeInstantSticker` | Rounded crop + the white border. ~300 ms, no network, no model. **This is what the user sees.** |
+| `makeCutoutSticker` | The same border around an ML background removal. Seconds — minutes the first time, while the model downloads. |
 
-If stage 1 can't run (offline on the very first photo, or a browser without the
-WASM features the model needs), stage 2 still runs on a rounded crop of the
-photo, and the confirm screen says so rather than quietly handing back a square
-snapshot.
+The confirm screen shows the instant sticker immediately, so "add to basket" is
+live straight away. The cutout runs alongside and swaps the artwork in if it
+lands first; if the user has already moved on, it replaces the *stored* sticker
+instead — that promise deliberately outlives the screen. Blocking on the model
+before showing anything is what made this feel broken.
 
-The model weights (~220 MB unpacked as a package) are fetched from the vendor's
-CDN on first use and then cached by the service worker, so later photos work
-offline. To self-host them instead, see `.env.example`.
+`warmCutout()` fires the moment the camera opens, which is the earliest point
+we know a photo is coming, so the download is usually done before the shutter
+is. The model is the quantised `isnet_quint8` variant: smaller to fetch and
+quicker to run than the fp16 default, and the quality difference doesn't
+survive being shrunk into a basket.
+
+If the cutout can't run at all — offline on the first photo, or a browser
+without the WASM features it needs — the instant sticker simply stays, and the
+confirm screen says so rather than quietly passing off a square snapshot.
+
+The weights (~220 MB unpacked as a package) come from the vendor's CDN on
+first use and are then cached by the service worker. To self-host, see
+`.env.example`.
+
+### No photo? Pick an icon
+
+`src/lib/itemIcons.js` holds twelve drawn stand-ins for when there's nothing to
+photograph — you already walked past it, or you're logging from memory. Each
+carries the category it implies, so picking "cake" fills that in too.
+
+The paths are shared: the picker renders them as JSX, the sticker pipeline
+rasterises the same strings onto a canvas, so the two can't drift. Icon
+stickers go through the same border and shadow as photo stickers, so both sit
+in the basket looking like the same kind of object.
 
 ### Data model
 
@@ -117,6 +140,17 @@ megabytes of PNG to add up some integers.
 
 The goal sits in a `meta` store — a target, a deadline, and the day counting
 started, so saves logged before the goal existed don't inflate it.
+
+### The till fills up
+
+The receipt's register is the open-drawer artwork, and its four compartments
+fill as the day's total climbs — coins in the near two, notes in the far two,
+so the drawer reads as taking bigger money as the day adds up. Thresholds are
+in `CashRegister.jsx`.
+
+Both overlays on that image — the total on the display, the money in the
+drawer — are positioned from measurements taken off the artwork rather than
+guessed by eye.
 
 ### Illustrations
 
@@ -156,7 +190,9 @@ Working:
 - [x] goal — target, deadline, progress, pace
 - [x] calendar — month grid, each day showing what you didn't spend
 - [x] camera, confirm, basket, receipt
-- [x] photo → sticker, with the white border
+- [x] photo → sticker in ~300 ms, with the cutout arriving in the background
+- [x] twelve drawn icons for when there's no photo to take
+- [x] the register drawer filling with coins and notes
 - [x] conveyor belt slide-in and the drop animation
 - [x] item details: name, price, category, note, temptation
 - [x] on-device storage, offline, installable

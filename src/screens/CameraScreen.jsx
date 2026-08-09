@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AnimatePresence } from 'framer-motion';
 import PhoneFrame from '../components/PhoneFrame.jsx';
 import HandButton from '../components/HandButton.jsx';
+import IconPicker from '../components/IconPicker.jsx';
 import { CloseIcon, FlashIcon, LibraryIcon } from '../components/Icons.jsx';
 import { useSaves } from '../store/SavesContext.jsx';
+import { warmCutout } from '../lib/sticker.js';
 
 const MODES = ['photo', 'square', 'pano'];
 
@@ -20,6 +23,16 @@ export default function CameraScreen() {
   const [torchOn, setTorchOn] = useState(false);
   const [mode, setMode] = useState('photo');
   const [capturing, setCapturing] = useState(false);
+  const [pickingIcon, setPickingIcon] = useState(false);
+
+  /*
+   * Start pulling the cutout model now. It is the slowest thing in the app by
+   * a wide margin, and this is the earliest moment we know a photo is coming
+   * — by the time the shutter fires it has usually finished.
+   */
+  useEffect(() => {
+    warmCutout();
+  }, []);
 
   const stopStream = useCallback(() => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -93,6 +106,12 @@ export default function CameraScreen() {
     navigate('/confirm', { replace: true });
   }
 
+  function handOffIcon(icon) {
+    stopStream();
+    setPending({ icon });
+    navigate('/confirm', { replace: true });
+  }
+
   async function capture() {
     const video = videoRef.current;
     if (!video?.videoWidth || capturing) return;
@@ -108,7 +127,17 @@ export default function CameraScreen() {
       canvas.height = edge;
       canvas
         .getContext('2d')
-        .drawImage(video, (width - edge) / 2, (height - edge) / 2, edge, edge, 0, 0, edge, edge);
+        .drawImage(
+          video,
+          (width - edge) / 2,
+          (height - edge) / 2,
+          edge,
+          edge,
+          0,
+          0,
+          edge,
+          edge
+        );
     } else {
       canvas.width = width;
       canvas.height = height;
@@ -214,7 +243,15 @@ export default function CameraScreen() {
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="w-[46px]" />
+            <button
+              type="button"
+              onClick={() => setPickingIcon(true)}
+              className="w-[46px] font-rounded text-[13px] leading-tight text-white/80 active:scale-90"
+            >
+              no
+              <br />
+              photo?
+            </button>
 
             <button
               type="button"
@@ -244,6 +281,15 @@ export default function CameraScreen() {
           className="hidden"
           onChange={pickFromLibrary}
         />
+
+        <AnimatePresence>
+          {pickingIcon && (
+            <IconPicker
+              onPick={handOffIcon}
+              onClose={() => setPickingIcon(false)}
+            />
+          )}
+        </AnimatePresence>
       </div>
     </PhoneFrame>
   );
